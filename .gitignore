@@ -44,8 +44,14 @@
 !/5-rlm-hypotheses/img/2.8-wooldridge.png
 !/5-rlm-hypotheses/img/2.9-wooldridge.png
 !/5-rlm-hypotheses/img/reg-robust.png
-/6-rlm-extensions/
-/7-ci_hyptest/
+# Chapter 6: deck, PDF, figures and interactive CLT page are published (sources, exercise and data stay local)
+/6-ci_hyptest/*
+!/6-ci_hyptest/6-ci_hyptest.html
+!/6-ci_hyptest/6-ci_hyptest.pdf
+!/6-ci_hyptest/6-ci_hyptest_files/
+!/6-ci_hyptest/img/
+!/6-ci_hyptest/tcl-interactif.html
+/7-rlm-extensions/
 /8-did/
 
 # Personal working material / third-party course content, not for redistribution

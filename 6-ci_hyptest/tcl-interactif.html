@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Théorème central limite</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column lab notebook — controls strip on top, two linked plots (population | distribution of means) below; second tab for CI coverage */
+:root {
+  --bg: #faf8fc;
+  --surface: #ffffff;
+  --fg: #231a2b;
+  --muted: #6b5f75;
+  --line: #e4dcea;
+  --accent: #5b2c74;
+  --accent-soft: #e9dff0;
+  --curve: #d0782a;
+  --miss: #c0392b;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17121c; --surface: #211a28; --fg: #eee8f3; --muted: #a99db4; --line: #3a3044;
+    --accent: #b98ad6; --accent-soft: #33263f; --curve: #f0a35e; --miss: #ff7a6b; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17121c; --surface: #211a28; --fg: #eee8f3; --muted: #a99db4; --line: #3a3044;
+  --accent: #b98ad6; --accent-soft: #33263f; --curve: #f0a35e; --miss: #ff7a6b; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
+.wrap { max-width: 1100px; margin: 0 auto; padding-block: 28px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 0; text-wrap: balance; }
+.lede { color: var(--muted); margin: 4px 0 0; max-width: 70ch; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+.tab { font: inherit; font-weight: 600; background: none; border: none; color: var(--muted); padding: 10px 14px; cursor: pointer; border-bottom: 3px solid transparent; }
+.tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.tab:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.panel { display: grid; gap: 16px; }
+.controls { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: end; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.ctl { display: grid; gap: 4px; min-width: 0; }
+.ctl label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+select, input[type=range] { font: inherit; }
+select { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+input[type=range] { accent-color: var(--accent); width: 200px; max-width: 100%; }
+.val { font-family: var(--font-mono); font-size: 0.95rem; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button.act { font: inherit; font-weight: 600; background: var(--accent); color: var(--bg); border: none; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+button.ghost { font: inherit; background: transparent; color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 7px 13px; cursor: pointer; }
+.plots { display: grid; grid-template-columns: 1fr 1.5fr; gap: 16px; }
+@media (max-width: 760px) { .plots { grid-template-columns: 1fr; } }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-width: 0; }
+figcaption { font-weight: 600; margin-bottom: 6px; }
+figcaption small { display: block; font-weight: 400; color: var(--muted); }
+canvas { width: 100%; height: 260px; display: block; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 20px; font-family: var(--font-mono); font-size: 0.88rem; color: var(--muted); margin-top: 8px; font-variant-numeric: tabular-nums; }
+.stats b { color: var(--fg); font-weight: 600; }
+.note { background: var(--accent-soft); border-radius: 10px; padding: 12px 16px; max-width: 80ch; }
+.note p { margin: 0.3em 0; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Théorème central limite</h1>
+    <p class="lede">ECON0212 · Chapitre 6. Tirez des échantillons dans une population qui n'est <em>pas</em> normale et regardez la distribution des moyennes d'échantillon devenir normale quand <i>n</i> augmente.</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-tcl" aria-selected="true" aria-controls="p-tcl">1 · Distribution de la moyenne</button>
+    <button class="tab" role="tab" id="tab-ic" aria-selected="false" aria-controls="p-ic">2 · Intervalles de confiance</button>
+  </div>
+
+  <section class="panel" id="p-tcl" role="tabpanel" aria-labelledby="tab-tcl">
+    <div class="controls">
+      <div class="ctl">
+        <label for="pop">Population</label>
+        <select id="pop">
+          <option value="expo">Asymétrique (revenus, exponentielle)</option>
+          <option value="unif">Uniforme (dé continu)</option>
+          <option value="bimod">Bimodale (deux groupes)</option>
+          <option value="bern">Bernoulli p = 0,2 (promu oui/non)</option>
+        </select>
+      </div>
+      <div class="ctl">
+        <label for="n">Taille d'échantillon n</label>
+        <div><input type="range" id="n" min="1" max="200" value="2"> <span class="val" id="nval">2</span></div>
+      </div>
+      <div class="btns">
+        <button class="act" id="draw1">Tirer 1 échantillon</button>
+        <button class="act" id="draw1000">Tirer 1 000 échantillons</button>
+        <button class="ghost" id="reset">Effacer</button>
+      </div>
+    </div>
+    <div class="plots">
+      <figure>
+        <figcaption>Population<small>La distribution de <i>y</i>. Elle ne change jamais.</small></figcaption>
+        <canvas id="cpop"></canvas>
+        <div class="stats"><span>μ = <b id="mu"></b></span><span>σ = <b id="sig"></b></span></div>
+      </figure>
+      <figure>
+        <figcaption>Distribution d'échantillonnage de ȳ<small>Chaque barre compte des moyennes d'échantillons. Courbe orange : N(μ, σ²/n) prédite par le TCL.</small></figcaption>
+        <canvas id="cmean"></canvas>
+        <div class="stats"><span>échantillons = <b id="ns">0</b></span><span>moyenne des ȳ = <b id="mbar">–</b></span><span>écart-type des ȳ = <b id="sdbar">–</b></span><span>σ/√n = <b id="se">–</b></span></div>
+      </figure>
+    </div>
+    <div class="note">
+      <p><b>À observer.</b> Avec n = 1, l'histogramme reproduit la population. Dès n ≈ 30, il est en cloche, quelle que soit la population.</p>
+      <p>Son écart-type (l'<b>erreur standard</b>) vaut σ/√n : multiplier n par 4 divise la dispersion par 2.</p>
+      <p>Le lien avec la régression : <i>β̂<sub>j</sub></i> est lui aussi une moyenne pondérée des erreurs, donc il devient approximativement normal en grand échantillon (Wooldridge, théorème 5.2).</p>
+    </div>
+  </section>
+
+  <section class="panel" id="p-ic" role="tabpanel" aria-labelledby="tab-ic" hidden>
+    <div class="controls">
+      <div class="ctl">
+        <label for="lvl">Niveau de confiance</label>
+        <select id="lvl">
+          <option value="1.645">90 % (c = 1,645)</option>
+          <option value="1.96" selected>95 % (c = 1,96)</option>
+          <option value="2.576">99 % (c = 2,576)</option>
+        </select>
+      </div>
+      <div class="ctl">
+        <label for="nci">Taille d'échantillon n</label>
+        <div><input type="range" id="nci" min="10" max="500" value="50"> <span class="val" id="ncival">50</span></div>
+      </div>
+      <div class="btns">
+        <button class="act" id="ci100">Tirer 100 échantillons</button>
+      </div>
+    </div>
+    <figure>
+      <figcaption>100 intervalles [ ȳ ± c · σ̂/√n ]<small>Ligne verticale : la vraie valeur μ = 10 (inconnue en pratique). En rouge : les intervalles qui ne la contiennent pas.</small></figcaption>
+      <canvas id="cci" style="height:420px"></canvas>
+      <div class="stats"><span>contiennent μ : <b id="cover">–</b></span><span>cumul : <b id="cumcover">–</b></span></div>
+    </figure>
+    <div class="note">
+      <p><b>Interprétation correcte.</b> « 95 % » est une propriété de la <em>méthode</em> : sur un grand nombre d'échantillons, environ 95 % des intervalles construits ainsi contiennent la vraie valeur.</p>
+      <p>Pour <em>un</em> intervalle donné, μ est dedans ou pas ; on ne le sait pas. Augmenter n rétrécit les intervalles sans changer la proportion de 95 %.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const css = () => getComputedStyle(document.documentElement);
+  const col = (v) => css().getPropertyValue(v).trim();
+
+  // --- random generators
+  function rnorm() { let u = 0, v = 0; while (u === 0) u = Math.random(); while (v === 0) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  const pops = {
+    expo:  { draw: () => -Math.log(1 - Math.random()) * 2, mu: 2, sd: 2, lo: 0, hi: 12,
+             dens: (x) => x < 0 ? 0 : 0.5 * Math.exp(-x / 2) },
+    unif:  { draw: () => Math.random() * 6, mu: 3, sd: 6 / Math.sqrt(12), lo: 0, hi: 6,
+             dens: (x) => (x >= 0 && x <= 6) ? 1 / 6 : 0 },
+    bimod: { draw: () => (Math.random() < 0.5 ? 2 : 8) + rnorm() * 0.8, mu: 5, sd: Math.sqrt(9 + 0.64), lo: -1, hi: 11,
+             dens: (x) => 0.5 * npdf(x, 2, 0.8) + 0.5 * npdf(x, 8, 0.8) },
+    bern:  { draw: () => (Math.random() < 0.2 ? 1 : 0), mu: 0.2, sd: 0.4, lo: -0.5, hi: 1.5, discrete: true }
+  };
+  function npdf(x, m, s) { return Math.exp(-0.5 * ((x - m) / s) ** 2) / (s * Math.sqrt(2 * Math.PI)); }
+
+  // --- canvas helpers
+  function setup(c) {
+    const r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    c.width = Math.max(1, r.width * d); c.height = Math.max(1, r.height * d);
+    const ctx = c.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0);
+    ctx.clearRect(0, 0, r.width, r.height);
+    return { ctx, w: r.width, h: r.height };
+  }
+  function axis(ctx, w, h, lo, hi, pad) {
+    ctx.strokeStyle = col('--line'); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b); ctx.stroke();
+    ctx.fillStyle = col('--muted'); ctx.font = '12px ' + col('--font-mono'); ctx.textAlign = 'center';
+    const step = niceStep((hi - lo) / 5);
+    for (let t = Math.ceil(lo / step) * step; t <= hi + 1e-9; t += step) {
+      const x = pad.l + (t - lo) / (hi - lo) * (w - pad.l - pad.r);
+      ctx.fillText(fmt(t), x, h - pad.b + 16);
+    }
+  }
+  function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))); const m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+  function fmt(x) { return Math.abs(x) < 1e-9 ? '0' : (+x.toFixed(2)).toString().replace('.', ','); }
+
+  // --- TCL tab
+  const popSel = document.getElementById('pop'), nIn = document.getElementById('n');
+  let means = [];
+  function pop() { return pops[popSel.value]; }
+  function drawPop() {
+    const c = document.getElementById('cpop'), { ctx, w, h } = setup(c), P = pop();
+    const pad = { l: 10, r: 10, t: 10, b: 24 };
+    const X = (x) => pad.l + (x - P.lo) / (P.hi - P.lo) * (w - pad.l - pad.r);
+    if (P.discrete) {
+      const ymax = 0.8 * 1.1, Y = (y) => h - pad.b - y / ymax * (h - pad.t - pad.b);
+      ctx.fillStyle = col('--accent');
+      [[0, 0.8], [1, 0.2]].forEach(([x, p]) => ctx.fillRect(X(x) - 18, Y(p), 36, h - pad.b - Y(p)));
+    } else {
+      let ymax = 0; const N = 300, pts = [];
+      for (let i = 0; i <= N; i++) { const x = P.lo + i / N * (P.hi - P.lo), y = P.dens(x); pts.push([x, y]); ymax = Math.max(ymax, y); }
+      ymax *= 1.1; const Y = (y) => h - pad.b - y / ymax * (h - pad.t - pad.b);
+      ctx.beginPath(); ctx.moveTo(X(P.lo), Y(0)); pts.forEach(([x, y]) => ctx.lineTo(X(x), Y(y))); ctx.lineTo(X(P.hi), Y(0)); ctx.closePath();
+      ctx.fillStyle = col('--accent-soft'); ctx.fill(); ctx.strokeStyle = col('--accent'); ctx.lineWidth = 2;
+      ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))); ctx.stroke();
+    }
+    axis(ctx, w, h, P.lo, P.hi, pad);
+    document.getElementById('mu').textContent = fmt(P.mu);
+    document.getElementById('sig').textContent = fmt(P.sd);
+  }
+  function drawMeans() {
+    const c = document.getElementById('cmean'), { ctx, w, h } = setup(c), P = pop(), n = +nIn.value;
+    const pad = { l: 10, r: 10, t: 10, b: 24 };
+    const se = P.sd / Math.sqrt(n);
+    let lo = P.discrete ? -0.05 : P.lo, hi = P.discrete ? 1.05 : P.hi;
+    if (n >= 4) { lo = Math.max(lo, P.mu - 5 * se); hi = Math.min(hi, P.mu + 5 * se); }
+    const X = (x) => pad.l + (x - lo) / (hi - lo) * (w - pad.l - pad.r);
+    const bins = 40, bw = (hi - lo) / bins, counts = new Array(bins).fill(0);
+    means.forEach((m) => { const k = Math.floor((m - lo) / bw); if (k >= 0 && k < bins) counts[k]++; else if (Math.abs(m - hi) < 1e-9) counts[bins - 1]++; });
+    const dens = counts.map((k) => means.length ? k / (means.length * bw) : 0);
+    const peak = npdf(P.mu, P.mu, se);
+    const ymax = Math.max(Math.min(peak, 50 / (hi - lo)), ...dens) * 1.1 || 1;
+    const Y = (y) => h - pad.b - Math.min(y, ymax) / ymax * (h - pad.t - pad.b);
+    ctx.fillStyle = col('--accent');
+    dens.forEach((d, i) => { if (d > 0) ctx.fillRect(X(lo + i * bw) + 0.5, Y(d), Math.max(1, X(lo + bw) - X(lo) - 1), h - pad.b - Y(d)); });
+    if (n >= 2) {
+      ctx.strokeStyle = col('--curve'); ctx.lineWidth = 2.5; ctx.beginPath();
+      for (let i = 0; i <= 300; i++) { const x = lo + i / 300 * (hi - lo), y = npdf(x, P.mu, se); i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); }
+      ctx.stroke();
+    }
+    axis(ctx, w, h, lo, hi, pad);
+    const k = means.length; document.getElementById('ns').textContent = k.toLocaleString('fr-BE');
+    if (k > 1) {
+      const m = means.reduce((a, b) => a + b, 0) / k, s = Math.sqrt(means.reduce((a, b) => a + (b - m) ** 2, 0) / (k - 1));
+      document.getElementById('mbar').textContent = fmt(m); document.getElementById('sdbar').textContent = fmt(s);
+    } else { document.getElementById('mbar').textContent = k ? fmt(means[0]) : '–'; document.getElementById('sdbar').textContent = '–'; }
+    document.getElementById('se').textContent = fmt(se);
+  }
+  function sampleMean(n) { const P = pop(); let s = 0; for (let i = 0; i < n; i++) s += P.draw(); return s / n; }
+  function draw(k) { const n = +nIn.value; for (let i = 0; i < k; i++) means.push(sampleMean(n)); drawMeans(); }
+  nIn.addEventListener('input', () => { document.getElementById('nval').textContent = nIn.value; means = []; draw(1000); });
+  popSel.addEventListener('change', () => { means = []; drawPop(); draw(1000); });
+  document.getElementById('draw1').onclick = () => draw(1);
+  document.getElementById('draw1000').onclick = () => draw(1000);
+  document.getElementById('reset').onclick = () => { means = []; drawMeans(); };
+
+  // --- CI tab
+  const lvl = document.getElementById('lvl'), nci = document.getElementById('nci');
+  let cis = [], tot = 0, hit = 0;
+  const MU = 10, SD = 4;
+  function newCIs() {
+    const n = +nci.value, c = +lvl.value; cis = [];
+    for (let j = 0; j < 100; j++) {
+      let s = 0, s2 = 0;
+      for (let i = 0; i < n; i++) { const y = MU + (-Math.log(1 - Math.random()) - 1) * SD; s += y; s2 += y * y; }
+      const m = s / n, sd = Math.sqrt((s2 - n * m * m) / (n - 1)), half = c * sd / Math.sqrt(n);
+      cis.push([m - half, m + half]);
+    }
+    const inside = cis.filter(([a, b]) => a <= MU && MU <= b).length; tot += 100; hit += inside;
+    document.getElementById('cover').textContent = inside + ' / 100';
+    document.getElementById('cumcover').textContent = (100 * hit / tot).toFixed(1).replace('.', ',') + ' % sur ' + tot.toLocaleString('fr-BE');
+    drawCIs();
+  }
+  function drawCIs() {
+    const c = document.getElementById('cci'); if (c.offsetParent === null) return;
+    const { ctx, w, h } = setup(c), pad = { l: 10, r: 10, t: 6, b: 24 };
+    const lo = MU - 6, hi = MU + 6, X = (x) => pad.l + (Math.max(lo, Math.min(hi, x)) - lo) / (hi - lo) * (w - pad.l - pad.r);
+    const rowH = (h - pad.t - pad.b) / 100;
+    cis.forEach(([a, b], i) => {
+      const ok = a <= MU && MU <= b, y = pad.t + (i + 0.5) * rowH;
+      ctx.strokeStyle = ok ? col('--accent') : col('--miss'); ctx.lineWidth = ok ? 1.5 : 2.5;
+      ctx.beginPath(); ctx.moveTo(X(a), y); ctx.lineTo(X(b), y); ctx.stroke();
+    });
+    ctx.strokeStyle = col('--fg'); ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(X(MU), pad.t); ctx.lineTo(X(MU), h - pad.b); ctx.stroke(); ctx.setLineDash([]);
+    axis(ctx, w, h, lo, hi, pad);
+  }
+  nci.addEventListener('input', () => { document.getElementById('ncival').textContent = nci.value; tot = 0; hit = 0; newCIs(); });
+  lvl.addEventListener('change', () => { tot = 0; hit = 0; newCIs(); });
+  document.getElementById('ci100').onclick = newCIs;
+
+  // --- tabs
+  const tabs = [['tab-tcl', 'p-tcl'], ['tab-ic', 'p-ic']];
+  function show(id) {
+    tabs.forEach(([t, p]) => { const on = t === id; document.getElementById(t).setAttribute('aria-selected', on); document.getElementById(p).hidden = !on; });
+    if (id === 'tab-tcl') { drawPop(); drawMeans(); } else { drawCIs(); }
+    try { history.replaceState(null, '', id === 'tab-ic' ? '#intervalles' : '#tcl'); } catch (e) {}
+  }
+  tabs.forEach(([t]) => document.getElementById(t).addEventListener('click', () => show(t)));
+
+  // --- init
+  draw(1000); newCIs();
+  show(location.hash === '#intervalles' ? 'tab-ic' : 'tab-tcl');
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { drawPop(); drawMeans(); drawCIs(); }, 120); });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { drawPop(); drawMeans(); drawCIs(); });
+})();
+</script>
