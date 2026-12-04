@@ -15,7 +15,7 @@ Site du cours : [bermudeznatalia.com/econ0212-3](https://bermudeznatalia.com/eco
 | 4 (14-10) | 4 | Régression linéaire multiple (RLM) | [HTML](https://bermudeznatalia.com/econ0212-3/4-rlm/4-regression-multivariee_shorter.html) · [PDF](https://bermudeznatalia.com/econ0212-3/4-rlm/4-regression-multivariee_shorter.pdf) |
 | 5 (18-11) | 5 | Hypothèses du modèle de RLM | [HTML](https://bermudeznatalia.com/econ0212-3/5-rlm-hypotheses/5-rlm-hypotheses_shorter.html) · [PDF](https://bermudeznatalia.com/econ0212-3/5-rlm-hypotheses/5-rlm-hypotheses_shorter.pdf) |
 | 6 (25-11) | 6 | Inférence dans la RL | [HTML](https://bermudeznatalia.com/econ0212-3/6-ci_hyptest/6-ci_hyptest.html) · [PDF](https://bermudeznatalia.com/econ0212-3/6-ci_hyptest/6-ci_hyptest.pdf) |
-| 7 (02-12) | 7 | Extensions de la RLM | à venir |
+| 7 (02-12) | 7 | Extensions de la RLM | [HTML](https://bermudeznatalia.com/econ0212-3/7-rlm-extensions/7-rlm-extensions.html) · [PDF](https://bermudeznatalia.com/econ0212-3/7-rlm-extensions/7-rlm-extensions.pdf) |
 | 8 (09-12) | 8 | Différence en différences | à venir |
 | 8 (16-12) | 8 | Questions réponses | à venir |
 

@@ -1,0 +1,15 @@
+/* Ch. 7 only: slightly smaller Stata output so robust t and P>|t| columns fit */
+.reveal .stata-big pre code {
+  font-size: 1.4em !important;
+}
+.reveal .stata-big div.sourceCode,
+.reveal .stata-big pre {
+  overflow: hidden !important;
+}
+
+/* Ch. 7: compact footnotes */
+.reveal .slides section .aside-footnotes,
+.reveal .slides section aside.footnotes {
+  font-size: 0.55em !important;
+  margin-top: 0.2em !important;
+}

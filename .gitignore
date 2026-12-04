@@ -51,7 +51,11 @@
 !/6-ci_hyptest/6-ci_hyptest_files/
 !/6-ci_hyptest/img/
 !/6-ci_hyptest/tcl-interactif.html
-/7-rlm-extensions/
+/7-rlm-extensions/*
+!/7-rlm-extensions/7-rlm-extensions.html
+!/7-rlm-extensions/7-rlm-extensions.pdf
+!/7-rlm-extensions/7-rlm-extensions_files/
+!/7-rlm-extensions/stata-fit.css
 /8-did/
 
 # Personal working material / third-party course content, not for redistribution
