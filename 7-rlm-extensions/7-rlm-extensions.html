@@ -447,7 +447,7 @@ Natalia Bermúdez
 </ul></li>
 <li class="fragment"><strong>Lin-log, le <span class="math inline">/100</span></strong> : avec <span class="math inline">\beta_1 = -218{,}7</span>, +1 % de <span class="math inline">x</span> <span class="math inline">\Rightarrow</span> <span class="math inline">y</span> varie de <span class="math inline">-2{,}187</span> unités ; +10 % de <span class="math inline">x</span> <span class="math inline">\Rightarrow</span> environ <span class="math inline">-21{,}87</span> unités.</li>
 <li class="fragment"><strong>Log-lin, le <span class="math inline">\times 100</span></strong> : <span class="math inline">\beta_1 = 0{,}0982</span> <span class="math inline">\Rightarrow</span> +9,82 % (et pas +0,0982 %).</li>
-<li class="fragment"><strong>Variable binaire en log-lin</strong> : <span class="math inline">x</span> passe de 0 à 1, donc c’est <span class="math inline">\beta_1</span> lui-même qui doit être petit. Si <span class="math inline">|\beta_1|</span> est grand, rapporter l’écart <strong>exact</strong> <span class="math inline">100\,(e^{\beta_1}-1)</span> % (voir la <a href="#/generalisation">généralisation</a>).</li>
+<li class="fragment"><strong>Grandes variations</strong> : les lectures en % ne valent que pour de <strong>petites</strong> variations. Une variation est <strong>grande</strong> si <span class="math inline">|\beta_1 \Delta x| &gt; 0{,}10</span> (log-lin) ou <span class="math inline">|\%\Delta x| &gt; 10</span> % (lin-log, log-log) ; l’approximation ne suffit alors plus, il faut la variation <strong>exacte</strong> : p.&nbsp;ex. en log-lin <span class="math inline">100\,(e^{\beta_1 \Delta x}-1)</span> % et en log-log <span class="math inline">100\,[(1+\%\Delta x/100)^{\beta_1}-1]</span> % (voir la <a href="#/generalisation">généralisation</a>).</li>
 </ol>
 <aside class="notes">
 <p>« Ces quatre pièges sont tirés de vrais examens. Le premier est le plus fréquent : quand la variable est déjà en pourcentage, une unité, c’est un point de pourcentage. Le deuxième : en lin-log, on divise par 100 pour 1 %, donc par 10 pour 10 %. »</p>
@@ -985,7 +985,7 @@ Natalia Bermúdez
 <h2>Exercice : salaires, éducation et genre (CPS 1985)</h2>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<countdown-timer class="countdown" id="timer_e28f61e3" minutes="25" seconds="0" update-every="1" tabindex="0" style="top:0;right:0;--countdown-color-border:#5b2c74;--countdown-color-text:black;--countdown-color-running-background:#5b2c74;--countdown-color-running-text:white;--countdown-color-finished-background:white;--countdown-color-finished-border:#5b2c74;--countdown-color-finished-text:#5b2c74;"></countdown-timer>
+<countdown-timer class="countdown" id="timer_1058cf16" minutes="25" seconds="0" update-every="1" tabindex="0" style="top:0;right:0;--countdown-color-border:#5b2c74;--countdown-color-text:black;--countdown-color-running-background:#5b2c74;--countdown-color-running-text:white;--countdown-color-finished-background:white;--countdown-color-finished-border:#5b2c74;--countdown-color-finished-text:#5b2c74;"></countdown-timer>
 </div>
 </div>
 <p>Ouvrir <code>CPS1985.dta</code> dans Stata (<code>sex</code> = 1 si femme). Estimer toutes les régressions avec des écarts-types <strong>robustes</strong> (<code>, robust</code>).</p>
